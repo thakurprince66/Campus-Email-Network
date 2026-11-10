@@ -1,63 +1,177 @@
-<!DOCTYPE html>
-<html>
-<head>
 
-    <title>Inbox</title>
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inbox | CampusConnect</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("campus-theme") || "system";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        })();
+    </script>
 </head>
 
 <body>
 
 <nav>
-
-    <div class="logo">Campus Email</div>
-
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/inbox">Inbox</a>
-        <a href="/compose">Compose</a>
-        <a href="/sent">Sent</a>
-        <a href="/logout">Logout</a>
+    <div class="logo">
+        <span style="color:#60a5fa;">●</span>
+        Campus<span style="font-weight:400;">Connect</span>
     </div>
 
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('inbox') }}" class="active">Inbox</a>
+        <a href="{{ url_for('compose') }}">Compose</a>
+        <a href="{{ url_for('sent') }}">Sent</a>
+    </div>
+
+    <div class="nav-actions">
+        <div class="theme-selector">
+            <label for="themeSelect" style="color:white;">Theme</label>
+            <select id="themeSelect" aria-label="Choose appearance">
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
 </nav>
 
-<div class="container">
 
-<h1>Inbox</h1>
+<main class="container">
 
-{% if emails %}
+    <!-- PAGE HEADING -->
+    <section class="page-header">
+        <div>
+            <p class="eyebrow">CAMPUS COMMUNICATION</p>
+            <h1>Inbox</h1>
+            <p>View messages received from other campus members.</p>
+        </div>
 
-{% for email in emails %}
+        <a href="{{ url_for('compose') }}" class="primary-link">
+            + Compose Email
+        </a>
+    </section>
 
-<div class="email">
 
-    <b>From:</b> {{ email["sender"] }}<br>
+    <!-- INBOX SUMMARY -->
+    <section class="inbox-summary">
+        <div>
+            <span class="summary-label">Total Messages</span>
+            <strong>{{ emails|length }}</strong>
+        </div>
 
-    <b>Subject:</b> {{ email["subject"] }}<br>
+        <div class="summary-icon">✉</div>
+    </section>
 
-    <b>Time:</b> {{ email["timestamp"] }}
 
-    <hr>
+    <!-- EMAIL LIST -->
+    <section class="dashboard-section">
 
-    <p>{{ email["message"] }}</p>
+        <div class="section-heading">
+            <div>
+                <h2>Received Messages</h2>
+                <p>Your campus email communication</p>
+            </div>
+        </div>
 
-</div>
+        {% if emails %}
 
-{% endfor %}
+            {% for email in emails %}
 
-{% else %}
+            <article class="email email-card">
 
-<div class="panel">
-    No emails in your inbox.
-</div>
+                <div class="email-card-header">
 
-{% endif %}
+                    <div class="sender-section">
+                        <div class="sender-avatar">
+                            {{ email["sender"][0]|upper }}
+                        </div>
 
-</div>
+                        <div class="sender-details">
+                            <strong>{{ email["sender"] }}</strong>
+                            <span>Campus member</span>
+                        </div>
+                    </div>
+
+                    <span class="email-time">
+                        {{ email["timestamp"] }}
+                    </span>
+
+                </div>
+
+                <div class="email-content">
+
+                    <h3>{{ email["subject"] }}</h3>
+
+                    <p>{{ email["message"] }}</p>
+
+                </div>
+
+                <div class="email-card-footer">
+                    <span class="message-tag">Received</span>
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-inbox panel">
+                <div class="empty-inbox-icon">✉</div>
+                <h2>Your inbox is empty</h2>
+                <p>You haven't received any campus messages yet.</p>
+                <a href="{{ url_for('compose') }}" class="primary-link">
+                    Compose an Email
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="footer">
+        CampusConnect · Campus Email & Network Monitoring System
+    </footer>
+
+</main>
+
+
+<script>
+    const themeSelect = document.getElementById("themeSelect");
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("campus-theme", theme);
+        themeSelect.value = theme;
+    }
+
+    const savedTheme = localStorage.getItem("campus-theme") || "system";
+    applyTheme(savedTheme);
+
+    themeSelect.addEventListener("change", function () {
+        applyTheme(this.value);
+    });
+</script>
 
 </body>
 </html>

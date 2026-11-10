@@ -71,44 +71,56 @@ def dashboard():
         logs=logs
     )
 
-
 @app.route("/inbox")
 def inbox():
 
-    if "username" not in session:
+    if "username" not in session or "email" not in session:
+        session.clear()
         return redirect(url_for("login"))
 
     conn = get_db()
 
-    emails = conn.execute("""
-        SELECT * FROM emails
-        WHERE receiver = ?
-        ORDER BY timestamp DESC
-    """, (session["email"],)).fetchall()
+    try:
+        emails = conn.execute("""
+            SELECT * FROM emails
+            WHERE receiver = ?
+            ORDER BY timestamp DESC
+        """, (session["email"],)).fetchall()
 
-    conn.close()
+    except Exception:
+        app.logger.exception("Unable to load inbox")
+        return "Unable to load inbox. Please try again later.", 500
+
+    finally:
+        conn.close()
 
     return render_template(
         "inbox.html",
         emails=emails
     )
 
-
 @app.route("/sent")
 def sent():
 
-    if "username" not in session:
+    if "username" not in session or "email" not in session:
+        session.clear()
         return redirect(url_for("login"))
 
     conn = get_db()
 
-    emails = conn.execute("""
-        SELECT * FROM emails
-        WHERE sender = ?
-        ORDER BY timestamp DESC
-    """, (session["email"],)).fetchall()
+    try:
+        emails = conn.execute("""
+            SELECT * FROM emails
+            WHERE sender = ?
+            ORDER BY timestamp DESC
+        """, (session["email"],)).fetchall()
 
-    conn.close()
+    except Exception:
+        app.logger.exception("Unable to load sent emails")
+        return "Unable to load sent emails. Please try again later.", 500
+
+    finally:
+        conn.close()
 
     return render_template(
         "sent.html",
@@ -218,7 +230,7 @@ def compose():
 
     return render_template("compose.html")
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
 
     session.clear()

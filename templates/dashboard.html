@@ -1,184 +1,313 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="system">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Campus Email Dashboard</title>
+    <title>Campus Email | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <script>
+        // Apply the saved theme before the page is displayed.
+        (function () {
+            const savedTheme = localStorage.getItem("campus-theme") || "system";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        })();
+    </script>
 </head>
 
 <body>
 
 <nav>
-
     <div class="logo">
-        Campus Email
+        <span style="color:#60a5fa;">●</span>
+        Campus<span style="font-weight:400;">Connect</span>
     </div>
 
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/inbox">Inbox</a>
-        <a href="/compose">Compose</a>
-        <a href="/sent">Sent</a>
-        <a href="/logout">Logout</a>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('inbox') }}">Inbox</a>
+        <a href="{{ url_for('compose') }}">Compose</a>
+        <a href="{{ url_for('sent') }}">Sent</a>
     </div>
 
+    <div class="nav-actions">
+        <div class="theme-selector">
+            <label for="themeSelect" style="color:white;">Theme</label>
+            <select id="themeSelect" aria-label="Choose appearance">
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
 </nav>
 
 
-<div class="container">
+<main class="container">
 
-    <h1>Welcome, {{ username }}</h1>
-
-    <p>
-        {{ email }} |
-        {{ department }} Department
-    </p>
-
-
-    <!-- STATUS CARDS -->
-
-    <div class="cards">
-
-        <div class="card">
-
-            <h3>Network</h3>
-
-            <div class="online">
-                ● ONLINE
-            </div>
-
-            <p>Campus LAN</p>
-
+    <!-- WELCOME SECTION -->
+    <section class="welcome-section">
+        <div>
+            <p class="eyebrow">CAMPUS IT PORTAL</p>
+            <h1>Welcome back, {{ username }}</h1>
+            <p class="welcome-description">
+                Here's an overview of your campus communication and network.
+            </p>
         </div>
 
-
-        <div class="card">
-
-            <h3>Email Server</h3>
-
-            <div class="online">
-                ● ONLINE
+        <div class="user-profile">
+            <div class="avatar">
+                {{ username[0]|upper }}
             </div>
+            <div>
+                <strong>{{ username }}</strong>
+                <span>{{ department }} Department</span>
+            </div>
+        </div>
+    </section>
 
-            <p>SMTP / POP3</p>
 
+    <!-- USER INFORMATION -->
+    <section class="account-info">
+        <span>{{ email }}</span>
+        <span class="account-divider">|</span>
+        <span>{{ department }} Department</span>
+    </section>
+
+
+    <!-- OVERVIEW CARDS -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>System Overview</h2>
+                <p>Current application status</p>
+            </div>
+            <span class="live-indicator">
+                <span class="live-dot"></span> Monitoring
+            </span>
         </div>
 
+        <div class="cards">
 
-        <div class="card">
-
-            <h3>Application</h3>
-
-            <div class="online">
-                ● ACTIVE
+            <div class="card overview-card">
+                <div class="card-top">
+                    <span class="card-icon network-icon">⌘</span>
+                    <span class="status-badge success">Online</span>
+                </div>
+                <p class="card-label">Campus Network</p>
+                <h3>Operational</h3>
+                <p class="card-description">Campus LAN connectivity</p>
             </div>
 
-            <p>Python Flask</p>
+            <div class="card overview-card">
+                <div class="card-top">
+                    <span class="card-icon email-icon">✉</span>
+                    <span class="status-badge success">Online</span>
+                </div>
+                <p class="card-label">Email Server</p>
+                <h3>Operational</h3>
+                <p class="card-description">SMTP / POP3 services</p>
+            </div>
+
+            <div class="card overview-card">
+                <div class="card-top">
+                    <span class="card-icon app-icon">▣</span>
+                    <span class="status-badge success">Active</span>
+                </div>
+                <p class="card-label">Application</p>
+                <h3>Running</h3>
+                <p class="card-description">Python Flask application</p>
+            </div>
 
         </div>
-
-    </div>
+    </section>
 
 
     <!-- NETWORK MONITORING -->
-
-    <div class="panel">
-
-        <h2>Network Monitoring</h2>
-
-        {% for device, status in network.items() %}
-
-        <div class="status-row">
-
-            <span>{{ device }}</span>
-
-            <span class="online">
-                ● {{ status }}
-            </span>
-
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <h2>Network Monitoring</h2>
+                <p>Campus network device status</p>
+            </div>
         </div>
 
-        {% endfor %}
+        <div class="panel">
+            {% for device, status in network.items() %}
 
-    </div>
+            <div class="status-row">
+                <div class="device-info">
+                    <span class="device-icon">▤</span>
+                    <span>{{ device }}</span>
+                </div>
 
-
-    <!-- SERVICES -->
-
-    <div class="panel">
-
-        <h2>Email Services</h2>
-
-        {% for service, status in services.items() %}
-
-        <div class="status-row">
-
-            <span>{{ service }}</span>
-
-            <span class="online">
-                ● {{ status }}
-            </span>
-
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-
-    <!-- TOPOLOGY -->
-
-    <div class="panel">
-
-        <h2>Campus Network Topology</h2>
-
-        <pre>
-
-                         EMAIL SERVER
-                              |
-                         CORE SWITCH
-                       /      |      \
-                      /       |       \
-                   CSE-SW    AI-SW   ADMIN-SW
-                   / | \     / | \    / | \
-                  PC PC PC  PC PC PC PC PC PC
-
-        </pre>
-
-    </div>
-
-
-    <!-- ACTIVITY LOG -->
-
-    <div class="panel">
-
-        <h2>Activity Log</h2>
-
-        {% if logs %}
-
-            {% for log in logs %}
-
-            <div class="log">
-                {{ log }}
+                {% if status == "ONLINE" %}
+                    <span class="status-badge success">
+                        <span class="status-dot"></span>{{ status }}
+                    </span>
+                {% else %}
+                    <span class="status-badge danger">
+                        <span class="status-dot"></span>{{ status }}
+                    </span>
+                {% endif %}
             </div>
 
             {% endfor %}
-
-        {% else %}
-
-            <p>No activity recorded.</p>
-
-        {% endif %}
-
-    </div>
+        </div>
+    </section>
 
 
-</div>
+    <!-- EMAIL SERVICES -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <h2>Email Services</h2>
+                <p>Availability of communication services</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            {% for service, status in services.items() %}
+
+            <div class="status-row">
+                <div class="device-info">
+                    <span class="device-icon">✉</span>
+                    <span>{{ service }}</span>
+                </div>
+
+                {% if status == "ACTIVE" %}
+                    <span class="status-badge success">
+                        <span class="status-dot"></span>{{ status }}
+                    </span>
+                {% else %}
+                    <span class="status-badge danger">
+                        <span class="status-dot"></span>{{ status }}
+                    </span>
+                {% endif %}
+            </div>
+
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <!-- NETWORK TOPOLOGY -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <h2>Campus Network Topology</h2>
+                <p>Logical representation of campus infrastructure</p>
+            </div>
+        </div>
+
+        <div class="panel topology-panel">
+            <div class="topology">
+                <div class="topology-node server-node">
+                    <span class="topology-symbol">▣</span>
+                    <strong>Email Server</strong>
+                    <small>Communication Server</small>
+                </div>
+
+                <div class="topology-line"></div>
+
+                <div class="topology-node core-node">
+                    <span class="topology-symbol">⌘</span>
+                    <strong>Core Switch</strong>
+                    <small>Central Network</small>
+                </div>
+
+                <div class="topology-line"></div>
+                <div class="branch-line"></div>
+
+                <div class="department-nodes">
+                    <div class="topology-node">
+                        <span class="topology-symbol">▤</span>
+                        <strong>CSE Switch</strong>
+                        <small>Department LAN</small>
+                    </div>
+
+                    <div class="topology-node">
+                        <span class="topology-symbol">▤</span>
+                        <strong>AI Switch</strong>
+                        <small>Department LAN</small>
+                    </div>
+
+                    <div class="topology-node">
+                        <span class="topology-symbol">▤</span>
+                        <strong>Admin Switch</strong>
+                        <small>Department LAN</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ACTIVITY LOG -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <h2>Recent Activity</h2>
+                <p>Latest recorded system events</p>
+            </div>
+        </div>
+
+        <div class="panel activity-panel">
+
+            {% if logs %}
+
+                {% for log in logs %}
+                <div class="log">
+                    <span class="activity-marker"></span>
+                    <span>{{ log }}</span>
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <p class="empty-state">No activity recorded yet.</p>
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <footer class="footer">
+        CampusConnect · Campus Email & Network Monitoring System
+    </footer>
+
+</main>
+
+
+<script>
+    const themeSelect = document.getElementById("themeSelect");
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("campus-theme", theme);
+        themeSelect.value = theme;
+    }
+
+    const savedTheme = localStorage.getItem("campus-theme") || "system";
+    applyTheme(savedTheme);
+
+    themeSelect.addEventListener("change", function () {
+        applyTheme(this.value);
+    });
+</script>
 
 </body>
-
 </html>
