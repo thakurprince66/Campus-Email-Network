@@ -1,71 +1,244 @@
-<!DOCTYPE html>
-<html>
-<head>
 
-    <title>Compose Email</title>
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Compose Email | CampusConnect</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("campus-theme") || "system";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        })();
+    </script>
 </head>
 
 <body>
 
 <nav>
-
-    <div class="logo">Campus Email</div>
-
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/inbox">Inbox</a>
-        <a href="/compose">Compose</a>
-        <a href="/sent">Sent</a>
-        <a href="/logout">Logout</a>
+    <div class="logo">
+        <span style="color:#60a5fa;">●</span>
+        Campus<span style="font-weight:400;">Connect</span>
     </div>
 
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('inbox') }}">Inbox</a>
+        <a href="{{ url_for('compose') }}" class="active">Compose</a>
+        <a href="{{ url_for('sent') }}">Sent</a>
+    </div>
+
+    <div class="nav-actions">
+        <div class="theme-selector">
+            <label for="themeSelect" style="color:white;">Theme</label>
+            <select id="themeSelect" aria-label="Choose appearance">
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
 </nav>
 
-<div class="container">
 
-<h1>Compose Email</h1>
+<main class="container">
 
-{% if error %}
-<div class="error">{{ error }}</div>
-{% endif %}
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div>
+            <p class="eyebrow">CAMPUS COMMUNICATION</p>
+            <h1>Compose Email</h1>
+            <p>Create and send a message to another campus member.</p>
+        </div>
 
-<form method="POST" class="compose">
+        <a href="{{ url_for('inbox') }}" class="secondary-link">
+            ← Back to Inbox
+        </a>
+    </section>
 
-    <label>To</label>
 
-    <input
-        type="email"
-        name="receiver"
-        placeholder="bob@college.com"
-        required>
+    <!-- COMPOSE LAYOUT -->
+    <section class="compose-layout">
 
-    <label>Subject</label>
+        <div class="compose-main">
 
-    <input
-        type="text"
-        name="subject"
-        placeholder="Enter subject"
-        required>
+            {% if error %}
+            <div class="error" role="alert">
+                <strong>Unable to send email</strong>
+                <div>{{ error }}</div>
+            </div>
+            {% endif %}
 
-    <label>Message</label>
+            <form method="POST"
+                  action="{{ url_for('compose') }}"
+                  class="compose compose-form">
 
-    <textarea
-        name="message"
-        rows="10"
-        placeholder="Write your message..."
-        required></textarea>
+                <div class="compose-heading">
+                    <div class="compose-heading-icon">✉</div>
+                    <div>
+                        <h2>New Message</h2>
+                        <p>Fill in the details below.</p>
+                    </div>
+                </div>
 
-    <button type="submit">
-        Send Email
-    </button>
+                <div class="form-divider"></div>
 
-</form>
+                <!-- SENDER -->
+                <div class="form-group">
+                    <label>From</label>
+                    <div class="sender-field">
+                        <span class="sender-field-icon">●</span>
+                        {{ session.get("email", "") }}
+                    </div>
+                </div>
 
-</div>
+                <!-- RECIPIENT -->
+                <div class="form-group">
+                    <label for="receiver">To</label>
+                    <input
+                        type="email"
+                        id="receiver"
+                        name="receiver"
+                        placeholder="recipient@college.com"
+                        value="{{ receiver|default('') }}"
+                        maxlength="254"
+                        autocomplete="email"
+                        required>
+                    <small>Enter the registered email address of a campus member.</small>
+                </div>
+
+                <!-- SUBJECT -->
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        placeholder="Enter email subject"
+                        value="{{ subject|default('') }}"
+                        maxlength="200"
+                        required>
+                </div>
+
+                <!-- MESSAGE -->
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="12"
+                        maxlength="10000"
+                        placeholder="Write your message here..."
+                        required>{{ message|default('') }}</textarea>
+
+                    <div class="message-helper">
+                        <small>Maximum 10,000 characters.</small>
+                        <small id="characterCount">0 / 10,000</small>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="compose-actions">
+                    <a href="{{ url_for('inbox') }}" class="cancel-link">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="send-button">
+                        <span>➤</span> Send Email
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+
+        <!-- SIDE INFORMATION -->
+        <aside class="compose-sidebar">
+
+            <div class="compose-info-card">
+                <div class="info-icon">✉</div>
+                <h3>Campus Messaging</h3>
+                <p>
+                    Communicate with registered members of your campus
+                    using the internal email system.
+                </p>
+            </div>
+
+            <div class="compose-info-card">
+                <h3>Before sending</h3>
+
+                <div class="compose-tip">
+                    <span>✓</span>
+                    Check the recipient email address.
+                </div>
+
+                <div class="compose-tip">
+                    <span>✓</span>
+                    Use a clear and meaningful subject.
+                </div>
+
+                <div class="compose-tip">
+                    <span>✓</span>
+                    Review your message before sending.
+                </div>
+            </div>
+
+        </aside>
+
+    </section>
+
+
+    <footer class="footer">
+        CampusConnect · Campus Email & Network Monitoring System
+    </footer>
+
+</main>
+
+
+<script>
+    // Theme management
+    const themeSelect = document.getElementById("themeSelect");
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("campus-theme", theme);
+        themeSelect.value = theme;
+    }
+
+    const savedTheme = localStorage.getItem("campus-theme") || "system";
+    applyTheme(savedTheme);
+
+    themeSelect.addEventListener("change", function () {
+        applyTheme(this.value);
+    });
+
+
+    // Message character counter
+    const messageInput = document.getElementById("message");
+    const characterCount = document.getElementById("characterCount");
+
+    function updateCharacterCount() {
+        characterCount.textContent =
+            messageInput.value.length + " / 10,000";
+    }
+
+    messageInput.addEventListener("input", updateCharacterCount);
+    updateCharacterCount();
+</script>
 
 </body>
 </html>

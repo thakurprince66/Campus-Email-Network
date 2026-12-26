@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+{% set active_page = "admin-users" %}
+
+{% block title %}User Management | CampusConnect{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">CAMPUS IT MANAGEMENT</p>
+            <h1>User Management</h1>
+            <p>View and manage registered campus accounts.</p>
+        </div>
+        <span class="status-badge online">Administrator</span>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <p class="stat-label">Total Registered Users</p>
+            <h2>{{ total_users }}</h2>
+            <p>Campus accounts</p>
+        </div>
+    </section>
+
+    <section class="card">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h2>Registered Users</h2>
+
+            <a href="{{ url_for('add_user') }}" class="btn btn-primary">
+                + Add New User
+            </a>
+        </div>
+        <p>All accounts currently registered in CampusConnect.</p>
+
+        <div style="overflow-x: auto;">
+
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                <thead>
+                    <tr>
+                        <th style="padding: 14px;">ID</th>
+                        <th style="padding: 14px;">Username</th>
+                        <th style="padding: 14px;">Email</th>
+                        <th style="padding: 14px;">Department</th>
+                        <th style="padding: 14px;">Role</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td style="padding: 14px;">{{ user.id }}</td>
+
+                        <td style="padding: 14px;">
+                            <strong>{{ user.username|title }}</strong>
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ user.email }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ user.department }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {% if user.role == 'admin' %}
+                                <span class="status-badge online">Admin</span>
+                            {% else %}
+                                <span class="status-badge">{{ user.role|title }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            <a href="{{ url_for('edit_user', user_id=user.id) }}">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="padding: 20px;">
+                            No registered users found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

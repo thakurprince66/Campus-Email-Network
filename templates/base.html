@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusConnect{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        (function () {
+            const savedTheme =
+                localStorage.getItem("campus-theme") || "system";
+
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        })();
+    </script>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Campus<span>Connect</span></div>
+
+    <div class="nav-links">
+    {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    {% else %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    {% endif %}
+    
+    {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_users') }}">User Management</a>
+    {% endif %}
+        
+        <a href="{{ url_for('inbox') }}"
+           class="{% if active_page == 'inbox' %}active{% endif %}">
+            Inbox
+        </a>
+
+        <a href="{{ url_for('compose') }}"
+           class="{% if active_page == 'compose' %}active{% endif %}">
+            Compose
+        </a>
+
+        <a href="{{ url_for('sent') }}"
+           class="{% if active_page == 'sent' %}active{% endif %}">
+            Sent
+        </a>
+    </div>
+
+    <div class="nav-actions">
+
+        <select id="themeSelector"
+                class="theme-selector"
+                aria-label="Choose appearance"
+                onchange="changeTheme(this.value)">
+
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+
+        </select>
+
+        <form action="{{ url_for('logout') }}"
+              method="POST"
+              class="logout-form">
+
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <p>CampusConnect · Campus Email Communication System</p>
+</footer>
+
+<script>
+    function changeTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("campus-theme", theme);
+    }
+
+    document.getElementById("themeSelector").value =
+        localStorage.getItem("campus-theme") || "system";
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

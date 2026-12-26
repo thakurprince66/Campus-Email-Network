@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+{% set active_page = "admin-users" %}
+
+{% block title %}Edit User | CampusConnect{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">CAMPUS IT MANAGEMENT</p>
+            <h1>Edit User Account</h1>
+            <p>Update campus account information.</p>
+        </div>
+
+        <a href="{{ url_for('admin_users') }}">Back to Users</a>
+    </div>
+
+    <section class="card">
+
+        <h2>Account Information</h2>
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="{{ request.form.get('username', user.username) }}"
+                    minlength="3"
+                    maxlength="30"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Campus Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    value="{{ user.email }}"
+                    disabled
+                >
+                <small>Email cannot be changed here because it is linked to existing messages.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="department">Department</label>
+                <select id="department" name="department" required>
+                    {% for dept in ['CSE', 'AI', 'ADMIN', 'IT', 'EC', 'ME', 'CIVIL', 'FACULTY'] %}
+                        <option value="{{ dept }}"
+                            {% if request.form.get('department', user.department) == dept %}selected{% endif %}>
+                            {{ dept }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Account Role</label>
+                <input type="text" value="{{ user.role|title }}" disabled>
+                <small>Role changes are not available on this page.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

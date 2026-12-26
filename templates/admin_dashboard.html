@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+{% set active_page = "admin-dashboard" %}
+
+{% block title %}Admin Dashboard | CampusConnect{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">CAMPUS IT MANAGEMENT</p>
+            <h1>Administrator Dashboard</h1>
+            <p>Monitor campus communication and network infrastructure.</p>
+        </div>
+        <span class="status-badge online">Administrator</span>
+    </div>
+
+    <!-- Administrator Profile -->
+    <section class="card">
+        <h2>Welcome, {{ username|title }}</h2>
+        <p>{{ email }}</p>
+        <p>Department: {{ department }}</p>
+        <p>Role: Administrator</p>
+    </section>
+
+    <!-- Overview Statistics -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p class="stat-label">Registered Users</p>
+            <h2>{{ total_users }}</h2>
+            <p>Campus accounts</p>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Total Emails</p>
+            <h2>{{ total_emails }}</h2>
+            <p>Messages in the system</p>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Configured Devices</p>
+            <h2>{{ total_devices }}</h2>
+            <p>Network device entries</p>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-label">Configured Services</p>
+            <h2>{{ total_services }}</h2>
+            <p>Network service entries</p>
+        </div>
+
+    </section>
+
+    <!-- Network Devices -->
+    <section class="card">
+        <h2>Network Devices</h2>
+
+        {% for device, status in network.items() %}
+            <div class="activity-item">
+                <strong>{{ device }}</strong>
+                <span class="status-badge
+                    {% if status == 'ONLINE' %}online
+                    {% else %}offline{% endif %}">
+                    {{ status }}
+                </span>
+            </div>
+        {% else %}
+            <p>No network devices configured.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Network Services -->
+    <section class="card">
+        <h2>Network Services</h2>
+
+        {% for service, status in services.items() %}
+            <div class="activity-item">
+                <strong>{{ service }}</strong>
+                <span class="status-badge
+                    {% if status == 'ACTIVE' %}online
+                    {% else %}offline{% endif %}">
+                    {{ status }}
+                </span>
+            </div>
+        {% else %}
+            <p>No network services configured.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="card">
+        <h2>Recent System Activity</h2>
+
+        {% for log in logs|reverse %}
+            <div class="activity-item">
+                <p>{{ log }}</p>
+            </div>
+        {% else %}
+            <p>No recent system activity.</p>
+        {% endfor %}
+    </section>
+
+</div>
+
+{% endblock %}
